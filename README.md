@@ -23,6 +23,7 @@ not.
 | `handoff` | "handoff" | Writes a handoff doc so a fresh agent can pick up the work. |
 | `writing-for-agents` | (automatic) | Rules for writing prompts, skills, and AGENTS.md files that agents follow. |
 | `wait-what` | "wait what" | Re-explains the last message in plain words. |
+| `ste80-humanizer` | "humanize this" | Removes AI writing patterns and makes prose clearer using STE-inspired rules. |
 
 Some skills call others. Install the ones they need too:
 
@@ -95,3 +96,5 @@ skills without losing them.
 [MIT](LICENSE). `grill-me`, `grilling`, `handoff`, `writing-for-agents`, and `wait-what`
 are adapted from [mattpocock/skills](https://github.com/mattpocock/skills)
 (MIT, see [LICENSE-mattpocock](LICENSE-mattpocock)).
+
+`ste80-humanizer` is from [Dodaios/ste80-humanizer](https://github.com/Dodaios/ste80-humanizer) (MIT). Its license and third-party notice are included in the skill folder.
