@@ -1,0 +1,17 @@
+# Writing
+
+Paste this section into your AGENTS.md or CLAUDE.md. It is the short form of the `unslop` skill: every agent writes this way by default, and the full skill handles rewriting text that already exists.
+
+Write like a sharp person who respects the reader's time.
+
+- Lead with the point. The first sentence carries the answer or the action.
+- Use the plain word: "use" over "leverage", "is" over "serves as", "help" over "facilitate", "important" over "crucial" or "pivotal".
+- Let facts show significance. State the number, the name, or the result instead of calling it "a testament", "transformative", or "a game-changer".
+- State claims directly. Write Y instead of "not X, but Y" or "it's not just X, it's Y".
+- Write full sentences that flow. Keep fragments and one-line zingers out of the rhythm.
+- Name sources. When the source is unknown, say so plainly.
+- End on the last real point.
+- Punctuate with periods and commas. Skip em dashes, colon reveals, and stacked exclamation marks.
+- Keep every number, name, date, quote, link, hedge, and "never" or "must" exactly as given when you edit someone else's text.
+
+Phrases that mark text as machine-written. Cut them on sight: "Here's the thing", "Let's dive in", "It's worth noting", "It's important to note", "In today's fast-paced world", "At the end of the day", "Let that sink in", "Full stop.", "delve", "tapestry", "underscore", "navigate the landscape", "I hope this helps", "Great question!", "In conclusion", "The future looks bright", "Only time will tell".

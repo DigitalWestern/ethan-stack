@@ -1,131 +1,164 @@
 ---
 name: unslop
-description: Remove AI writing patterns from prose using either audit-only detection or a two-pass rewrite flow (diagnosis then reconstruction). Use this skill when editing, reviewing, or rewriting AI-generated content to make it sound human. Triggers on requests to "humanize", "de-slop", "fix AI text", "make it sound human", "remove AI patterns", or when reviewing text that contains obvious AI tells like "Here's the thing:", "Let that sink in", or "In today's fast-paced landscape". Also use when the user pastes text and says it "sounds like ChatGPT", "sounds robotic", "needs to sound more natural", or asks you to "clean up" drafted content before publishing.
+description: Find and fix AI writing tells in prose while keeping every fact intact. Use when the user asks to humanize, de-slop, or clean up text before publishing, says a draft "sounds like ChatGPT" or "sounds robotic", or wants AI patterns flagged without changes ("audit", "just flag it", "review this before I publish").
 license: MIT
-user-invocable: true
-argument-hint: "[teach · cleanup · rewrite · mimic] [input]"
 metadata:
-  author: claytonkim
-  version: "2.3.0"
+  author: claytonkim (theclaymethod/unslop), condensed for ethan-stack
+  version: "2.3.0-slim"
 ---
 
 # Unslop
 
-Humanize AI-generated prose. Audit first. Rewrite only when the user asks for a rewrite.
+Find concrete AI-writing defects and repair only those. Every sentence without a confirmed defect stays byte-for-byte identical. When the case for an edit is uncertain, keep the source. A clean text comes back unchanged.
 
-For every audit or rewrite, read [references/core-contract.md](references/core-contract.md).
-It is the single behavior contract. Command files define routing and mechanics;
-presets supply optional voice, but neither can override the core contract.
+## Modes
 
-## Routing
+- **Rewrite** (default): return the cleaned text only.
+- **Audit**: when the user says "audit", "just flag it", "don't change anything", or "review this before I publish", change nothing. Report findings in the audit format under **Output**.
+- **Style**: `crisp` by default. Use `warm`, `expert`, or `story` when the user names one. See **Styles**.
 
-**When the user invokes a sub-command (`/unslop teach ...`, `/unslop cleanup
-...`), you MUST read `references/commands/<command>.md` before acting.
-Non-optional — the command file defines the flow, and skipping it drops steps the
-user expects.** A bare `/unslop <text>` with no leading command word defaults to
-`rewrite`. If the first word does not match a command but the intent clearly maps
-to one (e.g. "flag the AI tells, don't change anything" → `cleanup` report-only),
-load that command file and proceed as if invoked.
+## Steps
 
-| Command | Purpose | File |
-|---------|---------|------|
-| `rewrite` | Default two-pass de-slop: diagnose, reconstruct under the guards, validate. | [references/commands/rewrite.md](references/commands/rewrite.md) |
-| `cleanup` | Co-writer: cheap detection, reviewable suggestions with contract gates; includes report-only "flag, change nothing". | [references/commands/cleanup.md](references/commands/cleanup.md) |
-| `teach` | Agent-driven voice building: harvest, approve, profile, layered card, scored demo. | [references/commands/teach.md](references/commands/teach.md) |
-| `mimic` | Voiced drafting or rewriting under the full gates; refine loop when one pass falls short. | [references/commands/mimic.md](references/commands/mimic.md) |
-| _maintenance_ | Turn a wild AI-ism into an eval row and a PR (not a top-level verb). | [references/commands/contribute.md](references/commands/contribute.md) |
+1. **Read first.** Read every sentence, including headings, list items, and the last line, before you look for phrases. Note what each sentence contributes.
+2. **List the protected spans.** Write down every item from **Protect** that appears in the source. This list is the check in step 5.
+3. **Diagnose.** Match the text against the **Catalog**. Phrase lists are incomplete, so also catch paraphrased scaffolding by what it does. Mark each candidate as *confirmed* (a real defect in this context) or *protected* (see **When a match is fine**), with a one-line reason. If nothing is confirmed, return the source exactly and stop.
+4. **Repair.** Edit only sentences with a confirmed finding, using the smallest repair that removes the defect. Delete empty framing outright. Replace inflated words with their plain equivalent. Copy every other sentence exactly, in its original order and paragraph.
+5. **Check.** The step is done when all of these hold:
+   - Every protected span from step 2 is still present and unchanged.
+   - No sentence gained a claim, example, opinion, certainty, or conclusion the source lacked.
+   - The repair introduced no new tell from the **Catalog**.
+   - The repair did not turn smooth prose into a run of short, choppy sentences.
 
-### Routing by phrase
+   Undo any edit that fails a check.
 
-Sub-flows are reachable by their natural names without being top-level verbs.
-When the user says any of these, load the named file and jump to the flow:
+## Protect
 
-| The user says | Go to |
-|---------------|-------|
-| `audit` / "just flag it" / "don't change anything" | [references/commands/cleanup.md](references/commands/cleanup.md#report-only) |
-| `review` / "review this before I publish" | [references/commands/cleanup.md](references/commands/cleanup.md#report-only) |
-| `harvest` / "what writing of mine do you have?" | [references/commands/teach.md](references/commands/teach.md#1-gather-samples-harvest) |
-| `calibrate` / "the A/B game" / "quiz me on my voice" | [references/commands/teach.md](references/commands/teach.md#calibrate) |
-| `refine` / "keep pushing until it sounds like me" | [references/commands/mimic.md](references/commands/mimic.md#refine) |
-| voice check / "does this sound like me?" | [references/commands/mimic.md](references/commands/mimic.md#voice-check) |
-| "found a new AI-ism" / "add this tell" | [references/commands/contribute.md](references/commands/contribute.md) |
+These survive every rewrite exactly as written:
 
-## Interface
+- **Numbers**: amounts, percentages, dates, times, measurements, counts, and both ends of a range (`$50-75K`, `3-5 years`). Keep approximations approximate ("about 50%" stays "about 50%").
+- **Names**: people, companies, products, places, brands, version numbers.
+- **Technical text**: code, file paths, API endpoints, config values, URLs, citations.
+- **Quotes**: quoted text and its attribution. Quoted examples, blockquotes, and code blocks are illustrations, so leave them alone.
+- **Every item in a list.** Reordering is fine, dropping is not.
 
-| Argument | Description | Default |
-|----------|-------------|---------|
-| `--preset` | Voice style: `crisp`, `warm`, `expert`, `story` | `crisp` |
-| `--strict` | Fail if rubric score < 32/40 | false |
-| `--report` | Flag AI patterns without changing the text (cleanup) | false |
-| Input | Text to transform (argument, file path, or stdin) | required |
+These can be reworded, but their meaning must hold:
 
-Read one preset from `presets/` before writing.
+- **Cause** ("A caused B" never weakens to "A influenced B").
+- **Comparisons** keep their numbers ("3x faster" never becomes "faster").
+- **Conditions** ("if A, then B" keeps the "if").
+- **Negations** ("does not support" never becomes "partially supports").
+- **Scope and certainty**: "most", "some", "only", "at least", "may", "preliminary". A hedge in legal, medical, or scientific text carries the claim, so keep it.
+- **Force words in rules**: "never", "must", "always", and "all" in safety, security, legal, and technical rules stay exactly as written.
+- **Register**: a formal document stays formal, a casual post stays casual.
 
-| Preset | Style | Best For |
-|--------|-------|----------|
-| `crisp` | Short, direct, no fluff | Technical writing, documentation |
-| `warm` | Friendly, conversational | Emails, blog posts |
-| `expert` | Authoritative, confident | Thought leadership, articles |
-| `story` | Narrative flow, show don't tell | Case studies, personal posts |
+Leave facts alone. Missing proof, a future date, a plan, or an offer is not a defect.
 
-Rewrite, preservation, register, and validation behavior lives only in
-`references/core-contract.md`; do not recreate or override those rules here.
+## When a match is fine
 
-## Output Format
+A phrase match is a candidate, not a verdict. Keep the phrase when it is:
 
-For a quick rewrite, return the cleaned text only. For audit-only (cleanup
-`--report`):
+- **Literal**: "load-bearing wall", "bolster the dam", "substrate" in a lab, "raises the bar" on a high jump.
+- **Defined or measured**: "actionable" when the actions are listed, "game-changer" when the text says what changes.
+- **Domain language**: legal, medical, engineering, or code terms used in their real sense.
+- **A real correction**: "Use pnpm, not npm." "Latency fell 40%, not 4%." "The painting is real, not a forgery."
+- **Attributed**: a claim credited to a named source stays intact. State a conflict separately.
+- **Natural for the genre**: an abstract or executive summary may restate its main point. Balanced journalism may present both sides.
+
+Punctuation, vocabulary, or rhythm alone proves nothing. Confirm a defect only when the phrase adds no meaning, inflates a plain point, or hides who did what.
+
+## Catalog
+
+Each group lists common forms and the repair.
+
+**Throat-clearing openers.** "Here's the thing", "The truth is", "It turns out", "Let me be clear", "Let's be real", "Let's dive in / unpack / explore / break this down", "Here's why", "It's no secret that", "This is where it gets interesting". Repair: cut, start with the point.
+
+**Emphasis crutches.** "Full stop.", "Period.", "Let that sink in.", "Make no mistake", "Read that again.", "This cannot be overstated", "Why this matters", "The stakes are real". Repair: cut. Name the concrete consequence if one exists.
+
+**Filler.** "It's worth noting", "It's important to note", "Interestingly,", "Importantly,", "At its core", "In today's [X]", "In a world where", "At the end of the day", "When it comes to", "That being said", "Needless to say", "The bottom line", "The key takeaway", "It's clear that". Repair: cut. Wordy forms take the short word: "in order to" to "to", "due to the fact that" to "because", "is able to" to "can", "prior to" to "before", "the vast majority of" to "most".
+
+**Business jargon.** leverage (use), navigate (handle), landscape (field, market), delve (examine), deep dive (analysis), double down, circle back, synergy, bandwidth (time), robust (strong), comprehensive (full), utilize (use), facilitate (help, run), streamline (simplify), harness (use), crucial or pivotal (important, or cut), showcase (show), foster (build), enhance (improve), cutting-edge, best-in-class, thought leader. Repair: the plain word in parentheses.
+
+**AI vocabulary.** delve, garner, interplay, intricate, tapestry, underscore, multifaceted, paramount, resonate with, pertaining to, aforementioned, henceforth, whereby, burgeoning, meticulous, sheds light, strikes a balance, paints a picture, double-edged sword, "at the intersection of", "in the realm of", "ever-evolving", "treasure trove". Softer, flag when clustered: nuanced, myriad, plethora, moreover, furthermore, vibrant, seamless, invaluable. Metaphorical "load-bearing", "wedge", and "substrate" count here too. Repair: the plain word.
+
+**Significance inflation.** "stands as a testament to", "pivotal moment", "enduring legacy", "indelible mark", "rich tapestry", "cornerstone of", "plays a vital role", "speaks volumes", "holds great promise", "underscores the importance of", "transformative", "groundbreaking". Repair: state the fact that shows the significance, or cut.
+
+**Promotional language.** nestled, boasts, breathtaking, must-visit, "in the heart of", world-class, state-of-the-art, "a hidden gem", "renowned for", "at the forefront of". Repair: describe plainly.
+
+**Copula avoidance.** "serves as a", "stands as a", "represents a", "functions as a", "acts as a". Repair: "is a". "features a" becomes "has a".
+
+**Tacked-on -ing clauses.** ", highlighting...", ", showcasing...", ", underscoring...", ", reflecting...", ", paving the way for...". Repair: delete the clause. If the analysis matters, give it its own sentence with real reasoning.
+
+**Contrast theater.** "Not because X. Because Y.", "X isn't the problem. Y is.", "It's not just X, it's Y", "Not only... but also", "More than just X", "No X, no Y, just Z", "X is a build step, not an output." Repair: state Y directly.
+
+**Dramatic fragments.** "[Noun]. That's it. That's the [thing].", "X. And Y. And Z.", stacked short punchy sentences, every paragraph ending on a zinger. Repair: join into normal sentences.
+
+**Rhetorical setups.** "What if...?", "Think about it:", "And that's okay.", "What does this mean for...?", "Why should you care?", "What's next?". Repair: make the point.
+
+**Vague attribution.** "Experts argue", "Studies show", "Research suggests", "Many believe", "It is widely regarded", "Observers note". Repair: name the source if the text has it. Otherwise flag it, since inventing a source breaks **Protect**.
+
+**Chatbot residue.** "I hope this helps", "Great question!", "Certainly!", "Happy to help", "Let me know if you need anything else", "As an AI", "As of my last update", "based on my training data", "Let me think step by step", "To answer your question". Repair: cut.
+
+**Reader steering.** "Here's what's interesting", "Here's what stood out", "worth reading", "worth exploring", "worth your time". Repair: say what the reader gets.
+
+**Novelty inflation.** "a problem nobody talks about", "the insight everyone's missing", "what nobody tells you", "coined the phrase". Repair: describe what the idea does.
+
+**Template balance.** "While X is promising, Y remains a challenge", "Despite its achievements, X faces challenges", section headers like "Challenges and Controversies" or "Future Outlook". Repair: name the actual tradeoff.
+
+**Empty endings.** "In conclusion", "In summary", "Ultimately,", "The future looks bright", "Only time will tell", "One thing is certain", "continues to evolve", "remains to be seen", a closing paragraph that restates the opening. Repair: cut, or end on the last real point.
+
+**False agency.** "The numbers speak for themselves", "The data tells a story", "X paints a clear picture", tools that "decide", "know", or "defend themselves". Repair: say what the data shows, or what the tool does mechanically.
+
+**Hedging asides and list inflation.** "(and perhaps more importantly, ...)", "(arguably ...)", "Three key takeaways", "Here are 7 reasons". Repair: give a needed aside its own sentence and cut the rest. Use a count only when the count matters.
+
+**Synonym cycling.** "the company... the firm... the organization". Repair: repeat the natural word.
+
+**Punctuation.** Em dashes are the strongest punctuation tell. Default to zero, using a comma, period, or parentheses instead. Also: a colon before a reveal ("The answer is: ..."), several exclamation marks, bold on every key term, Title Case on ordinary phrases. Repair: plain punctuation and sentence case.
+
+**Headings and slide titles.** Replace vague handles ("Architecture", "Three pillars"), abstract uplift ("Taste becomes infrastructure"), and tools given feelings ("Your judge is lying") with the claim, result, decision, or test the section proves. "Each capstone must clear three gates" beats "The path forward". Mechanism verbs are fine: "The gate fails the build."
+
+## Styles
+
+A style changes delivery only. Facts, claims, and the **Protect** list stay fixed, and a style edit applies only inside a sentence with a confirmed finding.
+
+- **crisp** (default): direct and economical. Keep the source register, hedges, transitions, and paragraphing. Prefer a plain verb to a vague verb-noun phrase. Leave already-natural prose alone.
+- **warm**: conversational, like talking to a respected colleague. Light contractions, an occasional "you", one or two exclamation marks at most.
+- **expert**: confident claims at the confidence the source supports. Specific contexts, numbers, and names from the source. Show expertise through detail, never by announcing credentials.
+- **story**: open on the scene or action the source already contains. Concrete detail, and let the reader draw the conclusion. Never invent an anecdote.
+
+## Output
+
+**Rewrite:** the cleaned text only, unless the user asks what changed. Then add a short list of each edit and its reason.
+
+**Audit:**
 
 ```markdown
-## Issues Found
+## Issues found
 
-- [Quoted issue, category, severity, why it reads as AI]
+- "[exact span]": [category], [clear problem or judgment call], [why it reads as AI]
 
-## Assessment
+## Kept on purpose
 
-- [Which issues are clear problems]
-- [Which issues are judgment calls or context-dependent]
+- "[exact span]": [why it stays]
 ```
 
-For strict or requested analysis:
+## Examples
 
-```markdown
-## Transformed Text
+Input:
+> Here's the thing: building products is hard. Not because the technology is complex. Because people are complex. Let that sink in.
 
-[The humanized version]
+Output (crisp):
+> Building products is hard, and not because the technology is complex. People are complex.
 
-## Validation
+Input:
+> In today's fast-paced business environment, it's becoming increasingly important for organizations to leverage their core competencies while navigating the complex landscape of digital transformation.
 
-- Constraints: [X]/[Y] preserved
-- AI patterns: [N] remaining (was [M])
-- Structure: [pass/fail]
-- Readability: Grade [X], sentence variance [Y]
-- Change: [X]% from original
-- Score: [X]/40
-```
+Output (crisp):
+> Companies need to use their strengths while going digital.
 
-## Reference Files
+Input:
+> Revenue grew 23% in Q3 2024, highlighting the team's commitment to excellence. Users should never store API keys in client-side code.
 
-| File | When to Read |
-|------|-------------|
-| `references/commands/*.md` | The routed command flows (rewrite, cleanup, teach, mimic, contribute). |
-| `references/pipeline.md` | Orchestrated tiered execution for multi-agent harnesses. |
-| `references/taboo-phrases.md` | Authoritative phrase catalog and scanner categories. |
-| `references/fact-preservation.md` | Constraint preservation rules. |
-| `references/rewrite-examples.md` | Executable before/after examples. |
-| `references/{mimic,harvest,calibrate}.md` | Voice-tool internals loaded by their routed command. |
-| `references/{rubric,edit-library,maintenance}.md` | Strict scoring, examples, and contribution procedures. |
-| `presets/*.md` | Voice-specific deltas. |
+Output (crisp):
+> Revenue grew 23% in Q3 2024. Users should never store API keys in client-side code.
 
-## Maintenance
-
-The eval contracts define the product. Add scanner examples eval-first in
-`evals/fixtures/contracts/scanner-examples.json`; use
-`evals/adversarial-evals.json` for agent behavior and routing. Do not edit legacy
-`evals/evals.json`. New patterns need a false-negative example and a
-false-positive protection example. Agent behavior changes need a `skill` row
-and a regenerated shared benchmark. For the
-concrete procedures (add a phrase or structure, list current patterns, sync with
-Wikipedia's signs-of-AI-writing page), read `references/maintenance.md`. Found a
-new AI-ism in the wild? `references/commands/contribute.md` turns the exact
-snippet into a contract example and a structured PR, keeping both user-confirmation gates.
+The number, date, and "never" survive. The tacked-on -ing clause is cut. The security rule keeps its force word.
