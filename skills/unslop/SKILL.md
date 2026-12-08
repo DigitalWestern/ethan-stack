@@ -1,6 +1,6 @@
 ---
 name: unslop
-description: Find and fix AI writing tells in prose while keeping every fact intact. Use when the user asks to humanize, de-slop, or clean up text before publishing, says a draft "sounds like ChatGPT" or "sounds robotic", or wants AI patterns flagged without changes ("audit", "just flag it", "review this before I publish").
+description: Find and fix AI writing tells in prose while keeping every fact intact. Use when the user asks to de-slop or clean up text before publishing, says a draft "sounds like ChatGPT" or "sounds robotic", or wants AI patterns flagged without changes ("audit", "just flag it", "review this before I publish").
 license: MIT
 metadata:
   author: claytonkim (theclaymethod/unslop), condensed for ethan-stack

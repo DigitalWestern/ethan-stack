@@ -1,0 +1,6 @@
+interface:
+  display_name: "Unslop"
+  short_description: "Find and fix AI writing tells without changing facts"
+  default_prompt: "Use $unslop to de-slop this text and keep every fact intact."
+policy:
+  allow_implicit_invocation: true
