@@ -22,7 +22,7 @@ Find concrete AI-writing defects and repair only those. Every sentence without a
 1. **Read first.** Read every sentence, including headings, list items, and the last line, before you look for phrases. Note what each sentence contributes.
 2. **List the protected spans.** Write down every item from **Protect** that appears in the source. This list is the check in step 5.
 3. **Diagnose.** Match the text against the **Catalog**. Phrase lists are incomplete, so also catch paraphrased scaffolding by what it does. Mark each candidate as *confirmed* (a real defect in this context) or *protected* (see **When a match is fine**), with a one-line reason. If nothing is confirmed, return the source exactly and stop.
-4. **Repair.** Edit only sentences with a confirmed finding, using the smallest repair that removes the defect. Delete empty framing outright. Replace inflated words with their plain equivalent. Copy every other sentence exactly, in its original order and paragraph.
+4. **Repair.** Edit only sentences with a confirmed finding, using the smallest repair that removes the defect. Delete empty framing outright. Replace inflated words with their plain equivalent. When a sentence you cut holds a protected span, move that span into the nearest sentence. Copy every other sentence exactly, in its original order and paragraph.
 5. **Check.** The step is done when all of these hold:
    - Every protected span from step 2 is still present and unchanged.
    - No sentence gained a claim, example, opinion, certainty, or conclusion the source lacked.
@@ -55,7 +55,7 @@ Leave facts alone. Missing proof, a future date, a plan, or an offer is not a de
 
 ## When a match is fine
 
-A phrase match is a candidate, not a verdict. Keep the phrase when it is:
+A phrase match is a candidate, not a verdict. **Protect** and this section outrank the **Catalog**. Keep the phrase when it is:
 
 - **Literal**: "load-bearing wall", "bolster the dam", "substrate" in a lab, "raises the bar" on a high jump.
 - **Defined or measured**: "actionable" when the actions are listed, "game-changer" when the text says what changes.
@@ -74,7 +74,7 @@ Each group lists common forms and the repair.
 
 **Emphasis crutches.** "Full stop.", "Period.", "Let that sink in.", "Make no mistake", "Read that again.", "This cannot be overstated", "Why this matters", "The stakes are real". Repair: cut. Name the concrete consequence if one exists.
 
-**Filler.** "It's worth noting", "It's important to note", "Interestingly,", "Importantly,", "At its core", "In today's [X]", "In a world where", "At the end of the day", "When it comes to", "That being said", "Needless to say", "The bottom line", "The key takeaway", "It's clear that". Repair: cut. Wordy forms take the short word: "in order to" to "to", "due to the fact that" to "because", "is able to" to "can", "prior to" to "before", "the vast majority of" to "most".
+**Filler.** "It's worth noting", "It's important to note", "Moving forward", "Interestingly,", "Importantly,", "At its core", "In today's [X]", "In a world where", "At the end of the day", "When it comes to", "That being said", "Needless to say", "The bottom line", "The key takeaway", "It's clear that". Repair: cut. Wordy forms take the short word: "in order to" to "to", "due to the fact that" to "because", "is able to" to "can", "prior to" to "before", "the vast majority of" to "most".
 
 **Business jargon.** leverage (use), navigate (handle), landscape (field, market), delve (examine), deep dive (analysis), double down, circle back, synergy, bandwidth (time), robust (strong), comprehensive (full), utilize (use), facilitate (help, run), streamline (simplify), harness (use), crucial or pivotal (important, or cut), showcase (show), foster (build), enhance (improve), cutting-edge, best-in-class, thought leader. Repair: the plain word in parentheses.
 
@@ -88,7 +88,7 @@ Each group lists common forms and the repair.
 
 **Tacked-on -ing clauses.** ", highlighting...", ", showcasing...", ", underscoring...", ", reflecting...", ", paving the way for...". Repair: delete the clause. If the analysis matters, give it its own sentence with real reasoning.
 
-**Contrast theater.** "Not because X. Because Y.", "X isn't the problem. Y is.", "It's not just X, it's Y", "Not only... but also", "More than just X", "No X, no Y, just Z", "X is a build step, not an output." Repair: state Y directly.
+**Contrast theater.** "Not because X. Because Y.", "X isn't the problem. Y is.", "It's not just X, it's Y", "Not only... but also", "More than just X", "No X, no Y, just Z", "X is a build step, not an output." Repair: state Y directly. Keep the contrast when both halves carry information.
 
 **Dramatic fragments.** "[Noun]. That's it. That's the [thing].", "X. And Y. And Z.", stacked short punchy sentences, every paragraph ending on a zinger. Repair: join into normal sentences.
 
