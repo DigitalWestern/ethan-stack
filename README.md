@@ -24,6 +24,7 @@ not.
 | `writing-for-agents` | (automatic) | Rules for writing prompts, skills, and AGENTS.md files that agents follow. |
 | `wait-what` | "wait what" | Re-explains the last message in plain words. |
 | `ste80-humanizer` | "humanize this" | Removes AI writing patterns and makes prose clearer using STE-inspired rules. |
+| `unslop` | `/unslop` or "de-slop this" | Finds AI writing tells and rewrites prose so it sounds human. Can learn your voice. |
 
 Some skills call others. Install the ones they need too:
 
