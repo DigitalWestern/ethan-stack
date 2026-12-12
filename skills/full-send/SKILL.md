@@ -46,12 +46,12 @@ one appears.
    smallest change that works. Fix the case that happened, not every case
    that could. If you are on the default branch, create a branch first.
 2. **Prove it.** Get proof for every change you made. See "Proof".
-3. **Get feedback.** Match `sol-loop` depth to risk:
-   - Skip `sol-loop` for trivial, low-risk changes (docs, config, copy, or
+3. **Get feedback.** Match `astra-loop` depth to risk:
+   - Skip `astra-loop` for trivial, low-risk changes (docs, config, copy, or
      one-line mechanical fixes with direct proof).
-   - Cap `sol-loop` at 1 round for small, routine fixes (single-area edits
+   - Cap `astra-loop` at 1 round for small, routine fixes (single-area edits
      with clear proof and low rollback risk).
-   - Run the full `sol-loop` budget for multi-file logic changes, refactors,
+   - Run the full `astra-loop` budget for multi-file logic changes, refactors,
      or anything touching auth, security, state, or data integrity.
 4. **File the PR** with the `file-pr` skill. Rebase onto the latest default
    branch first. Add one short line to the description that says how you proved
