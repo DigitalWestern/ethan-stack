@@ -87,7 +87,7 @@ Say "I don't know" when true. Tell me when I'm wrong. Don't wait for thanks to k
   family it comes from. Set the effort in the task options, not only
   in the prompt.
 - Exception, when Muse and Codex are both out of usage: review Claude
-  work with `claude-opus-5-5` at effort `high`. This is allowed even
+  work with `claude-opus-5-6` at effort `high`. This is allowed even
   though it is the same family. The reviewer does the review and says
   in one line that it is a same-family review. Go back to cross-family
   as soon as Muse or Codex has usage again.
@@ -116,6 +116,6 @@ file in `~/.agent-config/`, never replace a symlink with a regular file.
 
 # Claude model versions
 
-- Only these Claude models are allowed: `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`. The 5.5 matters.
+- Only these Claude models are allowed: `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5`. The exact version numbers matter.
 - Never use Opus 4.x, Opus 5, Sonnet 4.x, Sonnet 5, Haiku 4.5, or any older Claude. Not as a subagent, delegate, reviewer, or fallback.
 - When spawning a Claude subagent, always name the model explicitly with the full ID above. Never leave it blank and never use a short alias.
