@@ -25,6 +25,7 @@ not.
 | `wait-what` | "wait what" | Re-explains the last message in plain words. |
 | `ste80-humanizer` | "humanize this" | Removes AI writing patterns and makes prose clearer using STE-inspired rules. |
 | `unslop` | `/unslop` or "de-slop this" | Finds AI writing tells and rewrites prose so it sounds human. Can learn your voice. |
+| `fleet` | "fleet" or "fleet of machines" | Maps forge, m6-fedora, and the MacBook, and shows how to route agents, compute, previews, and files across them. |
 
 Some skills call others. Install the ones they need too:
 
