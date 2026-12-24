@@ -1,0 +1,3 @@
+interface:
+  display_name: "Fleet"
+  short_description: "Map and use the machine fleet"
