@@ -83,10 +83,10 @@ Say "I don't know" when true. Tell me when I'm wrong. Don't wait for thanks to k
   different model family from the agent asking for the review. A Muse
   agent does not review Muse work, a Codex agent does not review Codex
   work. Never let an agent substitute itself into the reviewer role.
-  The reviewer runs at reasoning effort `xhigh`, whichever family it
-  comes from, except Astra in `astra-loop`, which runs at `medium`. Set
-  the effort in the task options, not only in the prompt.
-- Astra (`gpt-6.3-astra`) reviews Claude work. Always try it first.
+  Astra always reviews at reasoning effort `medium`. Every other
+  reviewer runs at `xhigh`. Set the effort in the task options, not only
+  in the prompt.
+- Astra (`gpt-6.3-astra`) reviews Claude work, at `medium`. Always try it first.
   Claude fallback: use `claude-opus-5-6` at effort `xhigh` only when
   Codex is out of usage or fails the 30-second check below. The reviewer
   says in one line that it is a same-family review.
