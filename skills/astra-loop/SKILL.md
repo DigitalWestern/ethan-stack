@@ -56,7 +56,8 @@ the next target. Do not use `t3_thread_send`, `create_threads`, or
 If T3 tools are not listed, try one direct capability call. Outside T3, use
 a native Astra subagent (`gpt-6.3-astra`, medium effort) and keep its ID. In
 Claude Code, use a custom subagent only if it is set up to run Astra. If no
-route runs Astra, report the blocker. Do not substitute a model.
+route runs Astra, use the fallback reviewer the user's instructions name. If
+they name none, report the blocker. Do not pick a substitute yourself.
 
 Do not edit scoped files while review runs. Wait for the notice. Do not
 poll or start a second reviewer. Timeout, error, or no reply is not

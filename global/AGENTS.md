@@ -83,17 +83,24 @@ Say "I don't know" when true. Tell me when I'm wrong. Don't wait for thanks to k
   different model family from the agent asking for the review. A Muse
   agent does not review Muse work, a Codex agent does not review Codex
   work. Never let an agent substitute itself into the reviewer role.
-  The reviewer always runs at reasoning effort `xhigh`, whichever
-  family it comes from. Set the effort in the task options, not only
-  in the prompt.
-- Exception, when Muse and Codex are both out of usage: review Claude
-  work with `claude-opus-5-6` at effort `high`. This is allowed even
-  though it is the same family. The reviewer does the review and says
-  in one line that it is a same-family review. Go back to cross-family
-  as soon as Muse or Codex has usage again.
+  The reviewer runs at reasoning effort `xhigh`, whichever family it
+  comes from, except Astra in `astra-loop`, which runs at `medium`. Set
+  the effort in the task options, not only in the prompt.
+- Astra (`gpt-6.3-astra`) reviews Claude work. Always try it first.
+  Claude fallback: use `claude-opus-5-6` at effort `xhigh` only when
+  Codex is out of usage or fails the 30-second check below. The reviewer
+  says in one line that it is a same-family review.
 - Never use Inkling or Nemotron on my codebases, for reviews or
   anything else. Do not fall back to free OpenCode or OpenRouter
-  models for reviews. Use the Opus exception above.
+  models for reviews. Use the Claude fallback above.
+- Codex has 30 seconds to start. T3 Code silently holds Codex hand-offs when
+  the account is out of usage, and never tells the waiting thread. After each
+  hand-off to Codex, run `sleep 30`, then check `task_status` once. This one
+  check is allowed even though T3 says not to poll. If the task is still
+  `starting`, stop it with `task_cancel` and give the same task to
+  `claude-opus-5-6` (reviews at `xhigh`). The cancelled try is not a review
+  round. Keep using Claude until the Codex reset time. If you can't see a
+  reset time, try Codex again on the next hand-off.
 - Per-repo model defaults (which model does the work, which reviews)
   live in that repo's AGENTS.md. This file only sets the rule above.
 
